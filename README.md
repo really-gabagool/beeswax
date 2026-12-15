@@ -1,108 +1,76 @@
-<div align="center">
+# beeswax
 
-# 🐝 beeswax
+Usernames and passwords that bots tried against my honeypots.
 
-**Real credentials that real bots threw at real honeypots.**
+Everything here was captured from real login attempts against decoy systems I run on the public internet. None of it was guessed, generated or copied from another list. If something is in these files, a bot actually sent it.
 
-Usernames and passwords captured from internet-facing SSH/Telnet honeypots, cleaned up and published as plain wordlists.
+## Files
 
-![source](https://img.shields.io/badge/source-Cowrie%20honeypots-222?style=flat-square)
-![license](https://img.shields.io/badge/license-CC%20BY%204.0-222?style=flat-square)
+| File | Contents | Entries |
+|---|---|---|
+| `honeypot_usernames.txt` | Every distinct username bots tried | 4,461 |
+| `honeypot_passwords.txt` | Every distinct password bots tried | 56,916 |
 
-</div>
+- One entry per line, UTF-8.
+- No duplicates.
+- **Sorted by how often bots tried it, most-tried first.** The top of each file is the best short list. The long tail is where the unusual entries are.
+- Usernames and passwords are listed separately, not as pairs.
 
----
+## What's in it
 
-## What is this?
+The lists cover about **274,600 login attempts from November 19 to December 14, 2026**, from three kinds of decoy:
 
-Every exposed SSH or Telnet port gets hammered around the clock by botnets guessing logins. I run [Cowrie](https://github.com/cowrie/cowrie) and various other honeypots that let them try, and this repo holds what they tried.
+| Source | Attempts | What it adds |
+|---|---|---|
+| SSH and Telnet honeypots (Cowrie) | ~273,500 | Most of both lists: botnets, cloud-credential stealers and crypto miners |
+| Fake AI chat interfaces (Open WebUI) | 1,080 | Email-style usernames and the passwords bots use against self-hosted AI tools |
+| Fake industrial control screen (VNC) | 73 | Passwords only, since VNC has no username |
 
-These aren't leaked passwords and they aren't made up. They're the dictionaries attackers are using **right now**, as observed on the wire. That makes them useful for:
+### Most tried
 
-- **Defenders** auditing their own systems and password-block policies against what bots actually try first
-- **Researchers** tracking how attacker wordlists shift over time
-- **Honeypot operators** comparing against their own sensors
-- **Tool authors** who need a realistic, current corpus
+| Rank | Username | Password |
+|---|---|---|
+| 1 | `root` | `123456` |
+| 2 | `admin` | `123` |
+| 3 | `ubuntu` | `1234` |
+| 4 | `user` | `12345678` |
+| 5 | `deploy` | `root` |
+| 6 | `debian` | `password` |
+| 7 | `test` | `12345` |
+| 8 | `ftpuser` | `1` |
+| 9 | `user1` | `admin` |
+| 10 | `claude` | `P@ssw0rd` |
 
-> Beeswax is what the hive builds the honeycomb from. If you analyze honeypot logs, see also **[HONEYCOMB](https://github.com/really-gabagool)**.
+`claude` in the top ten is new this year: bots now look for servers set up to run AI coding agents.
 
-## Contents
+## What's not in it
 
-| File | Entries | Description |
-|---|---:|---|
-| [`captured_passwords.txt`](captured_passwords.txt) | 35,584 | Every unique password attempted |
-| [`captured_usernames.txt`](captured_usernames.txt) | 995 | Every unique username attempted |
+- **My own test traffic and internal addresses.** Removed before export.
+- **Blank passwords.** 181 attempts with no password aren't included as a line.
+- **Accounts bots created for themselves.** When a bot registers a new account on a decoy, it picks a random password. That's not a guess, so it's left out.
+- **API keys.** Rejected access keys sent to fake AI endpoints are keys, not passwords.
+- **VNC passwords the honeypot couldn't identify.** VNC never sends the password itself. The honeypot can only recognise a password that's on its own list, so many VNC guesses are missing.
+- **Source IPs and timestamps.** These lists are for testing passwords, not for tracking attackers.
 
-- One entry per line, **UTF-8**, **LF** line endings, no duplicates
-- Ordered by how often each entry was tried, so the top of each file is what bots reach for first
-- Non-English entries (Cyrillic, Arabic, Korean, Chinese) are kept as real UTF-8 text, not escaped bytes
-- Suspected canaries removed
+## How to use it
 
-## Collection
+- **Audit your own systems.** If a password on your servers, devices or admin panels is anywhere in `passwords.txt`, bots are already trying it. Change it.
+- **Block lists.** Reject these passwords when users set or change them.
+- **Authorized testing.** Use them for spraying and brute-force tests against systems you own or have written permission to test.
+- **Research.** Compare them with other wordlists to see what bots are targeting now.
 
-| | |
-|---|---|
-| **Sensors** | Cowrie (SSH + Telnet), multiple cloud VPS nodes across North America and Asia |
-| **Collection window** | `10/30/26` → `11/12/26` |
-| **Update cadence** | Roughly monthly, tagged by date (`11/26`, `12/26`, …) |
+Only use these lists on systems you own or have written permission to test.
 
-### Cleaning
+## Notes
 
-Raw honeypot logs are messy. Before publishing, every list goes through:
+- Entries are recorded exactly as received. Some contain spaces, symbols, non-English characters or whole commands that bots pasted into the password field.
+- A carriage return or newline inside an entry is written as `\r` or `\n`, so each attempt stays on one line.
+- A handful of entries may look like real credentials. Each one was sent *to* my honeypot by a bot. None came from a real system.
 
-- **Protocol noise removed.** Scanners hit Telnet with all kinds of non-login traffic that Cowrie dutifully logs as "passwords": TLS ClientHellos, HTTP `GET` requests, SIP `OPTIONS` probes, MongoDB handshakes, even a bot's `command -v curl wget busybox` recon one-liner. None of that belongs in a wordlist.
-- **Byte escapes decoded.** Cowrie logs non-ASCII input as `\xd0\xb9…`. Valid UTF-8 is decoded back to readable text (e.g. `12345678йцукен`); undecodable binary junk is dropped.
-- **Control characters stripped.** Trailing `\x00`, tabs, BOMs, and CRLF endings.
-- **Sensor identifiers scrubbed.** Anything that could point back to the honeypots themselves.
-- **Deduplicated.**
+## Updates
 
-## By the numbers
-
-**Passwords**
-
-| | |
-|---|---:|
-| Median length | 8 chars |
-| 8 characters or fewer | 79.2% |
-| Digits only | 28.0% |
-| Lowercase letters only | 41.3% |
-| Contain a year (19xx / 20xx) | 18.1% |
-| Contain any special character | 8.3% |
-
-The headline: nearly four out of five attempts are eight characters or shorter, and over a quarter are nothing but digits. A modern length-and-complexity policy blocks the overwhelming majority of this traffic outright.
-
-**Top 15 passwords:** `password` `admin` `12345` `123456` `123` `111111` `root` `1234` `123123` `12345678` `123456789` `123321` `support` `1234567` `qwerty`
-
-**Top 15 usernames:** `username` `admin` `root` `support` `test` `user` `ftpuser` `ubuntu` `dev` `ubnt` `data` `frappe` `demo` `pi` `kafka`
-
-## What the usernames reveal
-
-The username list is small but tells a story about what attackers expect to find exposed:
-
-- **AI-agent boxes.** `claude`, `openclaw`, `clawdbot`, `cursor`, `codex`, `deepseek`, `kimi`, `aiuser`, `aibox` — machines set up to run AI coding agents and self-hosted LLMs.
-- **Crypto infrastructure.** `solana`, `jito`, `firedancer`, `shredstream`, `blockscout`, `eth-validator`, `eigenlayer`, `validator`, `miner`, plus GPU-rental hosts `vastai` and `clore`.
-- **Self-hosted app defaults.** `odoo` through `odoo18`, `frappe` / `erpnext`, `n8n`, `airflow`, `gitlab-runner`, `github-runner`, `zabbix`, `grafana`, `elastic`, `dolphinscheduler`.
-- **Game servers.** `minecraft`, `teamspeak` / `ts3`, `steam`, `factorio`, `palworld`, `arma3server`, `fivem`.
-- **IoT / embedded defaults.** `ubnt`, `pi`, `orangepi`, `radxa`, `odroid`, `jetson`, `AdminGPON`, `telecomadmin`, `xc3511`, `vstarcam2015`, `moxa`.
-
-## Using it defensively
-
-The most useful thing here is the frequency ordering. A short prefix of each list (say the first few hundred lines) accounts for most of the attack volume, so it's a practical set to:
-
-- feed into a password-blocklist or filter so your users can't pick anything on it
-- check your own accounts against, to confirm none match
-- prioritize monitoring and lockout rules around the usernames bots probe most
-
-## ⚠️ Responsible use
-
-These lists are published for **defense and research**. If you use them for security testing, only do so against systems you own or have explicit written permission to test. Unauthorized access to computer systems is illegal in most jurisdictions.
+I update the lists as the honeypots keep collecting. Each refresh re-sorts the full history, so an entry's position can change between versions.
 
 ## License
 
-Released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Use it however you like, just credit **beeswax by [@really-gabagool](https://github.com/really-gabagool)**.
-
-## Related
-
-- [Cowrie](https://github.com/cowrie/cowrie) — the SSH/Telnet honeypot behind the data
-- [SecLists](https://github.com/danielmiessler/SecLists) — the classic collection of security wordlists
-- More of my honeypot and ICS tooling: [github.com/really-gabagool](https://github.com/really-gabagool)
+Released for defensive security, research and authorized testing. Use at your own risk.
